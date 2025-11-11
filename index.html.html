@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>💜 L & N ❤️ - Mural</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#a200ff 0%,#ff0048 100%);color:#fff;margin:0;min-height:100vh;overflow-x:hidden}
+  .topbar{position:fixed;top:0;left:0;right:0;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(0,0,0,0.28);backdrop-filter:blur(12px);z-index:1000}
+  .logo{font-weight:700;font-size:1.4rem}
+  .topbar-actions{display:flex;gap:10px;align-items:center}
+  .icon-btn{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);cursor:pointer;font-size:1.05rem}
+
+  #login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:2000}
+  .login-box{width:92%;max-width:420px;padding:26px;border-radius:14px;background:rgba(255,255,255,0.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.08)}
+  .login-box h1{margin:0 0 6px}
+  .login-form{display:flex;flex-direction:column;gap:10px}
+  .login-form input{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.9)}
+  .login-form button{padding:12px;border-radius:10px;border:none;background:#fff;color:#a200ff;font-weight:700;cursor:pointer}
+
+  #mural{position:fixed;top:70px;left:0;right:0;bottom:0;overflow:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .post{width:100%;max-width:920px;background:rgba(255,255,255,0.06);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 8px 30px rgba(0,0,0,0.35);position:relative}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .author{font-weight:700}
+  .time{font-size:0.85rem;opacity:0.85}
+  .content{line-height:1.45;white-space:pre-wrap;color:#fff}
+  .actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .btn-edit{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.14);padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer;font-weight:700}
+  .btn-delete{background:rgba(255,0,0,0.12);border:1px solid rgba(255,255,255,0.08);padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer;font-weight:700}
+  .small-input{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.06);color:#fff}
+
+  /* author borders */
+  .post[data-author="Lais"]{border-left:6px solid #b347ff}
+  .post[data-author="Nicolas"]{border-left:6px solid #ff4d4d}
+
+  /* images */
+  .post img{max-width:100%;height:auto;border-radius:10px;margin-top:10px;display:block}
+
+  /* music iframe wrapper */
+  .yt-wrap{margin-top:10px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,0.28);padding:6px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);z-index:3000}
+  .modal.show{display:flex}
+  .modal-content{width:94%;max-width:720px;background:rgba(255,255,255,0.06);backdrop-filter:blur(18px);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.1)}
+  .modal-content textarea, .modal-content input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);resize:vertical;background:rgba(255,255,255,0.95);color:#111}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+  .btn-cancel{background:rgba(255,255,255,0.12);border:none;padding:10px 14px;border-radius:10px;color:#fff;cursor:pointer}
+  .btn-save{background:#fff;color:#a200ff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+
+  /* hearts background (fundo) */
+  .heart-bg{position:fixed;left:0;right:0;bottom:0;top:0;pointer-events:none;z-index:1;overflow:hidden}
+  .heart{position:absolute;font-size:1.2rem;opacity:0.6;animation:float-up 8s linear forwards;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.25))}
+  @keyframes float-up{0%{transform:translateY(30vh) scale(0.8);opacity:0.6}50%{opacity:0.9}100%{transform:translateY(-30vh) scale(0.5);opacity:0}}
+
+  /* playlist icon & panel (retratil) */
+  .playlist-toggle{position:fixed;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);cursor:pointer;z-index:2001;font-size:1.3rem}
+  .playlist-panel{position:fixed;right:16px;top:90px;width:360px;max-width:92vw;height:70vh;max-height:720px;background:rgba(255,255,255,0.06);backdrop-filter:blur(14px);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 18px 40px rgba(0,0,0,0.5);overflow:auto;z-index:2000;display:none;flex-direction:column;gap:10px}
+  .playlist-panel.show{display:flex}
+  .playlist-panel h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+  .playlist-item{display:flex;flex-direction:column;background:rgba(0,0,0,0.18);padding:8px;border-radius:10px}
+  .playlist-item .meta{display:flex;justify-content:space-between;align-items:center;font-size:0.9rem}
+  .playlist-item .mini-iframe{width:100%;height:160px;border:0;margin-top:8px;border-radius:8px}
+
+  /* toast notifications */
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:rgba(0,0,0,0.7);padding:10px 14px;border-radius:10px;color:#fff;z-index:4000;display:none}
+  .toast.show{display:block;animation:toast-ani 3s ease forwards}
+  @keyframes toast-ani{0%{opacity:0;transform:translateX(-50%) translateY(10px)}10%{opacity:1;transform:translateX(-50%) translateY(0)}90%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+
+  /* responsive */
+  @media (max-width:900px){
+    .playlist-panel{right:10px;top:80px;width:320px;height:60vh}
+  }
+  @media (max-width:720px){
+    .topbar{height:60px;padding:0 12px} .logo{font-size:1.1rem} .btn-edit{padding:9px 12px} .modal-content{padding:14px} 
+    .playlist-panel{position:fixed;right:8px;top:auto;bottom:82px;width:88vw;height:46vh;border-radius:12px}
+  }
+</style>
+</head>
+<body>
+
+<!-- fundo de corações -->
+<div class="heart-bg" id="heart-bg"></div>
+
+<!-- Firebase compat scripts (sem module) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+
+<script>
+// ====== Novo firebaseConfig (USAR EXATAMENTE) ======
+const firebaseConfig = {
+  apiKey: "AIzaSyBc-y2PBgG7gGWZuWLDFiyhXTl-sEDUrdA",
+  authDomain: "nicolaselais-62672.firebaseapp.com",
+  projectId: "nicolaselais-62672",
+  storageBucket: "nicolaselais-62672.firebasestorage.app",
+  messagingSenderId: "813915854639",
+  appId: "1:813915854639:web:9fa542d289f49be6de33da",
+  measurementId: "G-MK0NRF0290"
+};
+
+// Initialize
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+console.log('Firebase compat inicializado (novo projeto)');
+</script>
+
+<div class="topbar">
+  <div class="logo">💜 L & N ❤️</div>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="bell-btn" title="Notificações">🔔</button>
+    <button class="icon-btn" id="config-btn" title="Configurações">⚙️</button>
+    <button class="icon-btn" id="add-post-btn" title="Novo post" style="display:none">✨</button>
+    <button class="icon-btn" id="logout-btn" style="display:none" title="Sair">↩️</button>
+  </div>
+</div>
+
+<div id="login-screen">
+  <div class="login-box">
+    <h1>Bem-vindos</h1>
+    <p>Faça login: lais ou nicolas | senha: 301025</p>
+    <form id="login-form" class="login-form">
+      <input id="user-input" placeholder="lais ou nicolas" autocomplete="off">
+      <input id="pass-input" placeholder="Senha" type="password" autocomplete="off">
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="mural"></div>
+
+<!-- Modal postar -->
+<div class="modal" id="post-modal">
+  <div class="modal-content">
+    <h2>Novo Post</h2>
+    <textarea id="text-input" placeholder="Escreva algo bonito..."></textarea>
+
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <label style="display:flex;flex-direction:column;gap:6px;flex:1">
+        <span style="font-size:0.85rem;opacity:0.9">Imagem (jpg/png, <= 4MB)</span>
+        <input id="image-input" type="file" accept="image/png,image/jpeg">
+      </label>
+      <label style="display:flex;flex-direction:column;gap:6px;flex:1">
+        <span style="font-size:0.85rem;opacity:0.9">Link YouTube (opcional)</span>
+        <input id="music-input" class="small-input" placeholder="https://www.youtube.com/watch?v=..." />
+      </label>
+    </div>
+
+    <div class="modal-actions"><button class="btn-cancel" onclick="closePostModal()">Cancelar</button><button class="btn-save" onclick="submitPost()">Postar</button></div>
+  </div>
+</div>
+
+<!-- Modal editar -->
+<div class="modal" id="edit-modal">
+  <div class="modal-content">
+    <h2>Editar Carta</h2>
+    <textarea id="edit-text"></textarea>
+    <div style="margin-top:8px;font-size:0.85rem;opacity:0.9">Atualize o link do YouTube (se quiser):</div>
+    <input id="edit-music" class="small-input" placeholder="Link YouTube (opcional)" style="margin-top:6px"/>
+
+    <div class="modal-actions"><button class="btn-cancel" id="edit-cancel">Cancelar</button><button class="btn-save" id="edit-save">Salvar</button></div>
+  </div>
+</div>
+
+<!-- Playlist toggle & panel -->
+<div class="playlist-toggle" id="playlist-toggle" title="Abrir playlist">🎵</div>
+<div class="playlist-panel" id="playlist-panel" aria-hidden="true">
+  <h3>🎵 Playlist</h3>
+  <div id="playlist-list" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Estado
+let currentUser = null;
+let editingId = null;
+let postsCache = {}; // guardar posts atuais
+let playlistCache = []; // lista de music links (obj: {link, postId, ts})
+
+// util
+function capitalize(s){return s? s.charAt(0).toUpperCase()+s.slice(1):''}
+function sanitize(str){ if(!str) return ''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>') }
+function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200) }
+
+// Extrair ID do YouTube (suporta watch?v=, youtu.be/, shorts/ e embed/)
+function extractYouTubeId(url){
+  if(!url) return null;
+  try{
+    const u = url.trim();
+    // Comuns: v=, youtu.be/, /embed/, /shorts/
+    const m = u.match(/(?:v=|\/embed\/|youtu\.be\/|\/shorts\/|\/v\/)([A-Za-z0-9_-]{6,})/);
+    return m? m[1] : null;
+  }catch(e){return null}
+}
+function makeYouTubeEmbedHTML(link){
+  const id = extractYouTubeId(link);
+  if(!id) return `<div style="opacity:0.9;font-size:0.95rem;color:#fff">Link inválido: ${link}</div>`;
+  const src = `https://www.youtube.com/embed/${id}`;
+  // sem autoplay por padrão; allow for fullscreen
+  return `<div class="yt-wrap"><iframe class="mini-iframe" src="${src}" title="YouTube player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+}
+
+// DOM
+const loginScreen = document.getElementById('login-screen');
+const loginForm = document.getElementById('login-form');
+const userInput = document.getElementById('user-input');
+const passInput = document.getElementById('pass-input');
+const mural = document.getElementById('mural');
+const logoutBtn = document.getElementById('logout-btn');
+const addPostBtn = document.getElementById('add-post-btn');
+const postModal = document.getElementById('post-modal');
+const editModal = document.getElementById('edit-modal');
+const editText = document.getElementById('edit-text');
+const playlistToggle = document.getElementById('playlist-toggle');
+const playlistPanel = document.getElementById('playlist-panel');
+const playlistList = document.getElementById('playlist-list');
+
+// notificacao bell
+document.getElementById('bell-btn').addEventListener('click', ()=>{ showToast('Notificações ativas (alertas simples).') });
+
+// hearts: estilo romântico leve
+const heartBg = document.getElementById('heart-bg');
+function spawnHeart(){
+  const h = document.createElement('div');
+  h.className = 'heart';
+  const icons = ['💜','💖','❤️'];
+  h.textContent = icons[Math.floor(Math.random()*icons.length)];
+  const size = (Math.random() * 18) + 12; // 12px - 30px
+  h.style.fontSize = size + 'px';
+  h.style.left = (5 + Math.random()*90) + '%';
+  h.style.bottom = (-10 - Math.random()*10) + 'px';
+  h.style.opacity = 0.6 + Math.random()*0.4;
+  // tempo aleatório: duração via animation-duration (8s padrão), variar via transform
+  const delay = Math.random()*2;
+  h.style.animationDuration = (7 + Math.random()*6) + 's';
+  h.style.animationDelay = delay + 's';
+  heartBg.appendChild(h);
+  // remove depois do fim (segura com tempo maior)
+  setTimeout(()=>{ h.remove(); }, 18000);
+}
+// spawn leve: a cada 1.8s
+setInterval(spawnHeart, 1800);
+spawnHeart(); spawnHeart();
+
+// LOGIN mapping (mantive as credenciais simples)
+const emailMap = {
+  'lais':'lais.belinazi@gmail.com',
+  'nicolas':'Nicolas.oliver2009@gmail.com'
+};
+const defaultPassword = '301025';
+
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const user = userInput.value.toLowerCase().trim();
+  const pass = passInput.value.trim();
+  if(emailMap[user] && pass === defaultPassword){
+    try{
+      await auth.signInWithEmailAndPassword(emailMap[user], pass);
+      userInput.value=''; passInput.value='';
+    }catch(err){
+      alert('Erro ao logar: '+err.message);
+    }
+  } else {
+    alert('Use: lais ou nicolas - senha: 301025');
+    passInput.value=''; passInput.focus();
+  }
+});
+
+logoutBtn.addEventListener('click', async ()=>{ if(confirm('Sair agora?')){ await auth.signOut(); }});
+
+auth.onAuthStateChanged(user=>{
+  if(user){
+    currentUser = user;
+    loginScreen.style.display='none';
+    logoutBtn.style.display='flex';
+    addPostBtn.style.display='flex';
+    showToast('Logado como '+capitalize(currentUser.email.split('@')[0].split('.')[0]));
+    loadPosts();
+  } else {
+    currentUser = null;
+    loginScreen.style.display='flex';
+    logoutBtn.style.display='none';
+    addPostBtn.style.display='none';
+    mural.innerHTML='';
+    postsCache = {};
+    renderPlaylist([]);
+  }
+});
+
+// check editing permission
+function canEdit(postAuthor){
+  if(!currentUser) return false;
+  const local = capitalize(currentUser.email.split('@')[0].split('.')[0]);
+  return local === postAuthor;
+}
+
+// render post (com editar/excluir para autor)
+function renderPost(post){
+  const el = document.createElement('div'); el.className='post'; el.dataset.author = post.author; el.dataset.id = post.id;
+  const date = new Date(post.timestamp || Date.now());
+  const hora = date.toLocaleString('pt-BR');
+  let inner = `<div class="meta"><div class="author">@${post.author}</div><div class="time">${hora}</div></div>`;
+  inner += `<div class="content">${sanitize(post.content||'')}</div>`;
+  if(post.imageUrl){
+    inner += `<img src="${post.imageUrl}" alt="Imagem do post">`;
+  }
+  if(post.musicLink){
+    inner += makeYouTubeEmbedHTML(post.musicLink);
+  }
+  inner += `<div class="actions"></div>`;
+  el.innerHTML = inner;
+  const actions = el.querySelector('.actions');
+  if(canEdit(post.author)){
+    const btnEdit = document.createElement('button');
+    btnEdit.className = 'btn-edit';
+    btnEdit.textContent = 'Editar';
+    btnEdit.addEventListener('click', ()=>openEditModal(post));
+    actions.appendChild(btnEdit);
+
+    const btnDelete = document.createElement('button');
+    btnDelete.className = 'btn-delete';
+    btnDelete.textContent = '🗑️ Excluir';
+    btnDelete.addEventListener('click', async () => {
+      if(!confirm('Tem certeza que deseja excluir esta carta?')) return;
+      try {
+        // excluir imagem do Storage (se existir)
+        if (post.imageUrl) {
+          try {
+            const ref = storage.refFromURL(post.imageUrl);
+            await ref.delete();
+          } catch(e){
+            console.warn('Falha ao deletar imagem (talvez já removida):', e.message);
+          }
+        }
+        // excluir documento Firestore
+        await db.collection('posts').doc(post.id).delete();
+        showToast('Carta excluída!');
+      } catch (e) {
+        alert('Erro ao excluir: ' + e.message);
+      }
+    });
+    actions.appendChild(btnDelete);
+  }
+  return el;
+}
+
+// listener posts (realtime)
+let unsubscribe = null;
+function loadPosts(){
+  if(unsubscribe) unsubscribe();
+  const q = db.collection('posts').orderBy('timestamp','desc');
+  unsubscribe = q.onSnapshot(snapshot=>{
+    postsCache = {};
+    mural.innerHTML='';
+    const musicList = [];
+    snapshot.forEach(snap=>{
+      const post = Object.assign({id:snap.id}, snap.data());
+      postsCache[post.id] = post;
+      mural.appendChild(renderPost(post));
+      if(post.musicLink){
+        musicList.push({link: post.musicLink, postId: post.id, ts: post.timestamp || Date.now(), author: post.author});
+      }
+    });
+    // ordenar música por timestamp desc
+    musicList.sort((a,b)=> (b.ts||0) - (a.ts||0));
+    playlistCache = musicList;
+    renderPlaylist(playlistCache);
+  }, err=>{ console.error('snapshot err',err); showToast('Erro ao carregar posts.'); });
+}
+
+// post modal
+function openPostModal(){ if(!currentUser) return alert('Faça login primeiro'); postModal.classList.add('show'); }
+function closePostModal(){ postModal.classList.remove('show'); document.getElementById('text-input').value=''; document.getElementById('image-input').value=''; document.getElementById('music-input').value=''; }
+async function submitPost(){
+  if(!currentUser) return alert('Faça login');
+  const textEl = document.getElementById('text-input');
+  const imgInput = document.getElementById('image-input');
+  const musicInput = document.getElementById('music-input');
+  const text = textEl.value.trim();
+  const musicLink = musicInput.value.trim();
+  if(!text && !(imgInput.files && imgInput.files.length) && !musicLink) return alert('Adicione texto, imagem ou link de música.');
+  const author = capitalize(currentUser.email.split('@')[0].split('.')[0]);
+  // upload image if present
+  let imageUrl = null;
+  try{
+    if(imgInput.files && imgInput.files[0]){
+      const file = imgInput.files[0];
+      const allowed = ['image/png','image/jpeg'];
+      if(!allowed.includes(file.type)) return alert('Formato inválido. Use PNG ou JPG.');
+      if(file.size > 4 * 1024 * 1024) return alert('Imagem muito grande. Máx 4MB.');
+      const ref = storage.ref().child(`post_images/${Date.now()}_${file.name}`);
+      const snap = await ref.put(file);
+      imageUrl = await snap.ref.getDownloadURL();
+    }
+    const doc = {
+      author: author,
+      content: text || '',
+      timestamp: Date.now(),
+      imageUrl: imageUrl || null,
+      musicLink: musicLink || null
+    };
+    await db.collection('posts').add(doc);
+    showToast('Carta criada!');
+    if(musicLink) showToast('Música adicionada à playlist!');
+    closePostModal();
+  }catch(e){
+    alert('Erro ao postar: '+e.message);
+  }
+}
+window.openPostModal = openPostModal; window.closePostModal = closePostModal; window.submitPost = submitPost;
+
+// edit modal
+function openEditModal(post){
+  editingId = post.id; editText.value = post.content || ''; document.getElementById('edit-music').value = post.musicLink || '';
+  editModal.classList.add('show');
+}
+document.getElementById('edit-cancel').addEventListener('click', ()=>{ editingId = null; editModal.classList.remove('show'); });
+document.getElementById('edit-save').addEventListener('click', async ()=>{
+  if(!editingId) return;
+  const novo = editText.value.trim();
+  const newMusic = document.getElementById('edit-music').value.trim();
+  if(!novo && !newMusic) return alert('Conteúdo vazio');
+  try{
+    await db.collection('posts').doc(editingId).update({ content: novo, musicLink: newMusic || null, updatedAt: Date.now() });
+    editingId = null; editModal.classList.remove('show'); showToast('Carta atualizada!');
+  }catch(e){ alert('Erro ao salvar: '+e.message) }
+});
+
+// expose add post button
+addPostBtn.addEventListener('click', ()=>openPostModal());
+
+// Playlist toggle
+playlistToggle.addEventListener('click', ()=>{
+  const open = playlistPanel.classList.toggle('show');
+  playlistPanel.setAttribute('aria-hidden', open ? 'false' : 'true');
+});
+
+// render playlist
+function renderPlaylist(list){
+  playlistList.innerHTML = '';
+  if(!list || !list.length){
+    playlistList.innerHTML = '<div style="opacity:0.9;color:#fff">Nenhuma música adicionada ainda.</div>';
+    return;
+  }
+  list.forEach(item=>{
+    const wrap = document.createElement('div'); wrap.className = 'playlist-item';
+    const timeStr = item.ts ? new Date(item.ts).toLocaleString('pt-BR') : '';
+    const author = item.author || '';
+    const metaHtml = `<div class="meta"><div style="font-weight:700;color:#fff">${author ? '@' + author : 'Música'}</div><div style="opacity:0.9;font-size:0.85rem;color:#fff">${timeStr}</div></div>`;
+    wrap.innerHTML = `${metaHtml}${makeYouTubeEmbedHTML(item.link)}<div style="margin-top:6px;opacity:0.9;font-size:0.9rem;word-break:break-all;color:#fff">${item.link}</div>`;
+    playlistList.appendChild(wrap);
+  });
+}
+
+// initial state: hide playlist on small screens
+function adaptPlaylistDefault(){
+  if(window.innerWidth < 720){
+    playlistPanel.classList.remove('show');
+  } else {
+    playlistPanel.classList.remove('show'); // começamos fechado
+  }
+}
+adaptPlaylistDefault();
+window.addEventListener('resize', adaptPlaylistDefault);
+
+// accessibility: close playlist/modal with ESC
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    if(playlistPanel.classList.contains('show')) playlistPanel.classList.remove('show');
+    if(postModal.classList.contains('show')) postModal.classList.remove('show');
+    if(editModal.classList.contains('show')) editModal.classList.remove('show');
+  }
+});
+
+// Forçar limpeza local e recarregar posts (útil se teve cache)
+async function forceReloadFromServer(){
+  try {
+    await db.disableNetwork();
+    await db.enableNetwork();
+    showToast('Forçando reload do servidor...');
+  } catch(e){ console.warn(e) }
+}
+
+// Quando a página abre, manter o painel fechado, login visível até autenticar
+adaptPlaylistDefault();
+
+</script>
+</body>
+</html>
